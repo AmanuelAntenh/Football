@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>⚽ ScoutSphere – Football Player Recruitment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Dark/Light Mode Variables */
+        :root {
+            --bg-main: #f5f9f0;
+            --card-bg: #ffffff;
+            --text-primary: #1e2a1e;
+            --text-secondary: #2c3e2c;
+            --accent-green: #0f6e3f;
+            --accent-grass: #2e7d32;
+            --accent-gold: #c9a03d;
+            --border-light: #d0e2c0;
+            --shadow: 0 12px 28px rgba(0, 20, 0, 0.08);
+            --modal-overlay: rgba(0, 0, 0, 0.6);
+            --input-bg: #ffffff;
+            --placeholder-text: #6c7a5d;
+            --stadium-line: #cbdcc0;
+        }
+
+        body.dark {
+            --bg-main: #121212;
+            --card-bg: #1e2a1e;
+            --text-primary: #e8f0e3;
+            --text-secondary: #cfe3c2;
+            --accent-green: #2ecc71;
+            --accent-grass: #1f5e2a;
+            --border-light: #2c4230;
+            --shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            --input-bg: #2a352a;
+            --placeholder-text: #9bbd8b;
+            --stadium-line: #2e4a2e;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            transition: background 0.2s ease, color 0.2s;
+            line-height: 1.5;
+        }
+
+        /* stadium pattern (soft) */
+        .stadium-bg {
+            background-image: radial-gradient(circle at 10% 30%, rgba(46, 125, 50, 0.08) 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+
+        /* container */
+        .container {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem;
+        }
+
+        /* header with dark toggle */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 3px solid var(--accent-green);
+            padding-bottom: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent-green), var(--accent-gold));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-light);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--accent-green);
+            transition: 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        /* two column layout */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .form-section {
+            flex: 1.2;
+            min-width: 300px;
+        }
+
+        .mock-section {
+            flex: 1.8;
+            min-width: 320px;
+        }
+
+        /* form card */
+        .card {
+            background: var(--card-bg);
+            border-radius: 32px;
+            padding: 1.8rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            transition: all 0.2s;
+        }
+
+        .form-title {
+            font-size: 1.7rem;
+            margin-bottom: 1.5rem;
+            border-left: 6px solid var(--accent-green);
+            padding-left: 1rem;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--accent-green);
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 24px;
+            border: 1.5px solid var(--border-light);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(15, 110, 63, 0.2);
+        }
+
+        .readonly-field {
+            background: var(--border-light);
+            opacity: 0.8;
+            cursor: default;
+        }
+
+        .photo-preview {
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .photo-preview img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--accent-green);
+            background: #ddd;
+        }
+
+        .btn-submit {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            width: 100%;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .btn-submit:hover {
+            background: #0b562f;
+            transform: scale(0.98);
+        }
+
+        /* mock cards */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .search-filter {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .search-filter input {
+            width: 180px;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+        }
+
+        .player-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 1rem;
+            transition: 0.2s;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow);
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border-bottom: 1px dashed var(--border-light);
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .card-avatar {
+            width: 55px;
+            height: 55px;
+            background: var(--accent-grass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-info p {
+            font-size: 0.8rem;
+            margin: 0.2rem 0;
+        }
+
+        .badge {
+            background: var(--accent-green);
+            color: white;
+            border-radius: 20px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+
+        /* modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: var(--modal-overlay);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            max-width: 450px;
+            width: 90%;
+            border-radius: 40px;
+            padding: 2rem;
+            text-align: center;
+            border-top: 6px solid var(--accent-green);
+            animation: fadeSlide 0.2s ease;
+        }
+
+        .modal-content button {
+            background: var(--accent-green);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            color: white;
+            font-weight: bold;
+            margin-top: 1rem;
+            cursor: pointer;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-20px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .summary-profile {
+            background: var(--border-light);
+            border-radius: 20px;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        hr {
+            border-color: var(--border-light);
+            margin: 0.5rem 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1rem;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 760px) {
+            .container {
+                padding: 1rem;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body class="stadium-bg">
+<div class="container">
+    <div class="header">
+        <div class="logo">
+            <h1>⚽ ScoutSphere</h1>
+            <p>Elite Football Recruitment Hub</p>
+        </div>
+        <button class="theme-toggle" id="themeToggle">🌓 Dark / Light Mode</button>
+    </div>
+
+    <div class="dashboard">
+        <!-- FORM SECTION -->
+        <div class="form-section">
+            <div class="card">
+                <div class="form-title">📋 Player Registration</div>
+                <form id="playerForm">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>First Name *</label>
+                            <input type="text" id="firstName" placeholder="e.g., Kevin" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Last Name *</label>
+                            <input type="text" id="lastName" placeholder="e.g., De Bruyne" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Full Name (auto)</label>
+                            <input type="text" id="fullName" readonly class="readonly-field" placeholder="Auto-generated">
+                        </div>
+                        <div class="input-group">
+                            <label>Birthday *</label>
+                            <input type="date" id="birthday" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Age (auto)</label>
+                            <input type="text" id="age" readonly class="readonly-field" placeholder="Years">
+                        </div>
+                        <div class="input-group">
+                            <label>Height (cm) *</label>
+                            <input type="number" id="height" placeholder="cm" step="1" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Weight (kg) *</label>
+                            <input type="number" id="weight" placeholder="kg" step="0.1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>BMI (auto)</label>
+                            <input type="text" id="bmi" readonly class="readonly-field" placeholder="kg/m²">
+                        </div>
+                        <div class="input-group">
+                            <label>Preferred Position *</label>
+                            <select id="position" required>
+                                <option value="">-- Select --</option>
+                                <option>Goalkeeper</option>
+                                <option>Defender</option>
+                                <option>Midfielder</option>
+                                <option>Forward</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Strong Foot *</label>
+                            <select id="strongFoot" required>
+                                <option value="">-- Select --</option>
+                                <option>Left</option>
+                                <option>Right</option>
+                                <option>Both</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Current Club (optional)</label>
+                            <input type="text" id="currentClub" placeholder="e.g., Manchester United">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Years of Experience *</label>
+                            <input type="number" id="experience" min="0" max="40" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Nationality *</label>
+                            <input type="text" id="nationality" placeholder="e.g., Brazil" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>📸 Profile Photo (optional)</label>
+                        <input type="file" id="profilePhoto" accept="image/*">
+                        <div class="photo-preview" id="photoPreview">
+                            <img id="previewImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 24 24' fill='%23333'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23666'/%3E%3Ctext x='12' y='16' text-anchor='middle' fill='white' font-size='10'%3E⚽%3C/text%3E%3C/svg%3E" alt="preview">
+                            <span style="font-size:0.7rem;">Preview</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit">🚀 SUBMIT PROFILE</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- MOCK PLAYER CARDS + SEARCH -->
+        <div class="mock-section">
+            <div class="card">
+                <div class="section-header">
+                    <h2>🌟 Featured Prospects</h2>
+                    <div class="search-filter">
+                        <input type="text" id="searchPlayers" placeholder="🔍 Search by name, position..." autocomplete="off">
+                    </div>
+                </div>
+                <div id="playersGrid" class="player-grid">
+                    <!-- dynamic mock cards will be injected -->
+                </div>
+                <p style="font-size:0.7rem; margin-top:1rem; text-align:center;">⚡ Demo: 5 elite talents – use search filter</p>
+            </div>
+        </div>
+    </div>
+    <footer>© ScoutSphere • Next-gen football recruitment • Professional player gateway</footer>
+</div>
+
+<!-- Modal -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <span style="font-size: 3rem;">✅📧</span>
+        <h3>Application Received!</h3>
+        <div id="modalSummary"></div>
+        <p>Thank you! You will receive an email with your application status (accept/reject).</p>
+        <button id="closeModalBtn">Close</button>
+    </div>
+</div>
+
+<script>
+    // ---------- MOCK PLAYER DATA (placeholder) ----------
+    let mockPlayers = [
+        { id: 1, firstName: "Lucas", lastName: "Hernandez", fullName: "Lucas Hernandez", age: 27, birthday: "1996-02-14", height: 184, weight: 79, bmi: 23.3, position: "Defender", strongFoot: "Left", currentClub: "Paris SG", experience: 9, nationality: "France", photoUrl: null },
+        { id: 2, firstName: "Federico", lastName: "Chiesa", fullName: "Federico Chiesa", age: 26, birthday: "1997-10-25", height: 175, weight: 70, bmi: 22.9, position: "Forward", strongFoot: "Right", currentClub: "Juventus", experience: 7, nationality: "Italy", photoUrl: null },
+        { id: 3, firstName: "Jamal", lastName: "Musiala", fullName: "Jamal Musiala", age: 21, birthday: "2003-02-26", height: 184, weight: 72, bmi: 21.3, position: "Midfielder", strongFoot: "Both", currentClub: "Bayern", experience: 5, nationality: "Germany", photoUrl: null },
+        { id: 4, firstName: "Ederson", lastName: "Moraes", fullName: "Ederson Moraes", age: 30, birthday: "1993-08-17", height: 188, weight: 86, bmi: 24.3, position: "Goalkeeper", strongFoot: "Left", currentClub: "Man City", experience: 12, nationality: "Brazil", photoUrl: null },
+        { id: 5, firstName: "Achraf", lastName: "Hakimi", fullName: "Achraf Hakimi", age: 25, birthday: "1998-11-04", height: 181, weight: 73, bmi: 22.3, position: "Defender", strongFoot: "Right", currentClub: "PSG", experience: 8, nationality: "Morocco", photoUrl: null }
+    ];
+
+    // Helper: compute age from birthday string (YYYY-MM-DD)
+    function calculateAge(birthDateString) {
+        if (!birthDateString) return '';
+        const today = new Date();
+        const birth = new Date(birthDateString);
+        let age = today.getFullYear() - birth.getFullYear();
+        const monthDiff = today.getMonth() - birth.getMonth();
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) age--;
+        return age;
+    }
+
+    // BMI calculator
+    function computeBMI(heightCm, weightKg) {
+        if (!heightCm || !weightKg || heightCm <= 0) return '';
+        const heightM = heightCm / 100;
+        const bmi = weightKg / (heightM * heightM);
+        return bmi.toFixed(1);
+    }
+
+    // Update auto fields (full name, age, bmi) via form inputs
+    function updateAutoFields() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const fullNameField = document.getElementById('fullName');
+        fullNameField.value = (firstName + ' ' + lastName).trim() || '';
+
+        const birthday = document.getElementById('birthday').value;
+        if (birthday) {
+            const age = calculateAge(birthday);
+            document.getElementById('age').value = isNaN(age) ? '' : age;
+        } else {
+            document.getElementById('age').value = '';
+        }
+
+        const height = parseFloat(document.getElementById('height').value);
+        const weight = parseFloat(document.getElementById('weight').value);
+        if (!isNaN(height) && !isNaN(weight) && height > 0) {
+            document.getElementById('bmi').value = computeBMI(height, weight);
+        } else {
+            document.getElementById('bmi').value = '';
+        }
+    }
+
+    // photo preview
+    function setupPhotoPreview() {
+        const photoInput = document.getElementById('profilePhoto');
+        const previewImg = document.getElementById('previewImg');
+        photoInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    previewImg.src = ev.target.result;
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewImg.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 24 24' fill='%23333'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23666'/%3E%3Ctext x='12' y='16' text-anchor='middle' fill='white' font-size='10'%3E⚽%3C/text%3E%3C/svg%3E";
+            }
+        });
+    }
+
+    // Validation + submission
+    const form = document.getElementById('playerForm');
+    const modal = document.getElementById('successModal');
+    const modalSummaryDiv = document.getElementById('modalSummary');
+
+    function getFormDataObject() {
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const birthday = document.getElementById('birthday').value;
+        const heightVal = parseFloat(document.getElementById('height').value);
+        const weightVal = parseFloat(document.getElementById('weight').value);
+        const position = document.getElementById('position').value;
+        const strongFoot = document.getElementById('strongFoot').value;
+        const currentClub = document.getElementById('currentClub').value.trim();
+        const experience = parseInt(document.getElementById('experience').value);
+        const nationality = document.getElementById('nationality').value.trim();
+        const fullNameAuto = document.getElementById('fullName').value.trim();
+        const ageVal = document.getElementById('age').value;
+        const bmiVal = document.getElementById('bmi').value;
+        let photoDataUrl = null;
+        const fileInput = document.getElementById('profilePhoto');
+        if (fileInput.files.length > 0) {
+            const reader = new FileReader();
+            // We'll handle sync inside submission but better to store as promise? Actually we can extract synchronously only if we read ahead.
+            // For simplicity in summary, we'll show placeholder text, but we can save base64 later for localStorage? but we can include for preview if available.
+        }
+        return { firstName, lastName, birthday, height: heightVal, weight: weightVal, position, strongFoot, currentClub, experience, nationality, fullName: fullNameAuto, age: ageVal, bmi: bmiVal, photoFile: fileInput.files[0] };
+    }
+
+    function validateForm() {
+        const fName = document.getElementById('firstName').value.trim();
+        const lName = document.getElementById('lastName').value.trim();
+        const birthday = document.getElementById('birthday').value;
+        const height = document.getElementById('height').value;
+        const weight = document.getElementById('weight').value;
+        const position = document.getElementById('position').value;
+        const strongFoot = document.getElementById('strongFoot').value;
+        const experience = document.getElementById('experience').value;
+        const nationality = document.getElementById('nationality').value.trim();
+
+        if (!fName) { alert("First name required"); return false; }
+        if (!lName) { alert("Last name required"); return false; }
+        if (!birthday) { alert("Birthday required"); return false; }
+        if (!height || parseFloat(height) <= 0) { alert("Valid height (cm) required"); return false; }
+        if (!weight || parseFloat(weight) <= 0) { alert("Valid weight (kg) required"); return false; }
+        if (!position) { alert("Select preferred position"); return false; }
+        if (!strongFoot) { alert("Select strong foot"); return false; }
+        if (experience === "" || isNaN(parseInt(experience))) { alert("Years of experience required"); return false; }
+        if (!nationality) { alert("Nationality required"); return false; }
+        const ageNum = parseInt(document.getElementById('age').value);
+        if (birthday && (isNaN(ageNum) || ageNum < 14 || ageNum > 60)) {
+            alert("Player age must be between 14 and 60 years");
+            return false;
+        }
+        return true;
+    }
+
+    // display summary and modal
+    function showModalWithSummary(formDataObj, photoDataUrlCallback = null) {
+        let summaryHtml = `<div class="summary-profile"><strong>⚡ Submitted Profile</strong><br>`;
+        summaryHtml += `👤 Full Name: ${formDataObj.fullName || (formDataObj.firstName + " " + formDataObj.lastName)}<br>`;
+        summaryHtml += `🎂 Age: ${formDataObj.age}<br>`;
+        summaryHtml += `📏 Height: ${formDataObj.height} cm / Weight: ${formDataObj.weight} kg → BMI: ${formDataObj.bmi}<br>`;
+        summaryHtml += `📍 Position: ${formDataObj.position} • Foot: ${formDataObj.strongFoot}<br>`;
+        summaryHtml += `🏟️ Club: ${formDataObj.currentClub || "Free Agent"} • Exp: ${formDataObj.experience} yrs<br>`;
+        summaryHtml += `🌍 Nationality: ${formDataObj.nationality}<br>`;
+        summaryHtml += `📸 Profile photo: ${formDataObj.photoFile ? "✅ Uploaded" : "Not provided"}</div>`;
+        modalSummaryDiv.innerHTML = summaryHtml;
+        modal.style.display = "flex";
+    }
+
+    // store in localStorage bonus: keep submitted profiles (bonus requirement)
+    function saveToLocalStorage(profile) {
+        let stored = JSON.parse(localStorage.getItem("scoutsphere_profiles") || "[]");
+        stored.unshift({ ...profile, submittedAt: new Date().toISOString() });
+        if (stored.length > 12) stored.pop();
+        localStorage.setItem("scoutsphere_profiles", JSON.stringify(stored));
+    }
+
+    // reset form optionally (keep data option: we choose to reset all fields except maybe)
+    function resetFormAfterSubmit() {
+        form.reset();
+        document.getElementById('fullName').value = '';
+        document.getElementById('age').value = '';
+        document.getElementById('bmi').value = '';
+        document.getElementById('previewImg').src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70' viewBox='0 0 24 24' fill='%23333'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23666'/%3E%3Ctext x='12' y='16' text-anchor='middle' fill='white' font-size='10'%3E⚽%3C/text%3E%3C/svg%3E";
+        updateAutoFields();
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const birthday = document.getElementById('birthday').value;
+        const height = parseFloat(document.getElementById('height').value);
+        const weight = parseFloat(document.getElementById('weight').value);
+        const position = document.getElementById('position').value;
+        const strongFoot = document.getElementById('strongFoot').value;
+        const currentClub = document.getElementById('currentClub').value.trim();
+        const experience = parseInt(document.getElementById('experience').value);
+        const nationality = document.getElementById('nationality').value.trim();
+        const fullNameAuto = `${firstName} ${lastName}`;
+        const age = calculateAge(birthday);
+        const bmi = computeBMI(height, weight);
+        const photoFile = document.getElementById('profilePhoto').files[0];
+
+        const profileData = { firstName, lastName, fullName: fullNameAuto, birthday, age, height, weight, bmi, position, strongFoot, currentClub, experience, nationality, photoFile: photoFile ? "image_uploaded" : null };
+        // save to localStorage bonus
+        saveToLocalStorage(profileData);
+
+        // Show summary modal
+        showModalWithSummary({
+            fullName: fullNameAuto,
+            age: age,
+            height: height,
+            weight: weight,
+            bmi: bmi,
+            position: position,
+            strongFoot: strongFoot,
+            currentClub: currentClub,
+            experience: experience,
+            nationality: nationality,
+            photoFile: photoFile
+        });
+
+        resetFormAfterSubmit();
+    });
+
+    // close modal
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+    window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+
+    // Render mock player cards + search filter
+    function renderMockPlayers(filterText = "") {
+        const grid = document.getElementById('playersGrid');
+        const searchLower = filterText.toLowerCase();
+        const filtered = mockPlayers.filter(p => 
+            p.fullName.toLowerCase().includes(searchLower) || 
+            p.position.toLowerCase().includes(searchLower) || 
+            p.nationality.toLowerCase().includes(searchLower) ||
+            p.currentClub.toLowerCase().includes(searchLower)
+        );
+        if (filtered.length === 0) {
+            grid.innerHTML = `<div style="grid-column:1/-1; text-align:center;">🚫 No players match</div>`;
+            return;
+        }
+        grid.innerHTML = filtered.map(p => {
+            const initial = p.firstName.charAt(0) + p.lastName.charAt(0);
+            return `
+            <div class="player-card">
+                <div class="card-header">
+                    <div class="card-avatar" style="background-image: url('${p.photoUrl ? p.photoUrl : ''}'); background-size:cover; background-color:var(--accent-grass);">${!p.photoUrl ? initial : ''}</div>
+                    <div><strong>${p.fullName}</strong><br><span class="badge">${p.position}</span></div>
+                </div>
+                <div class="card-info">
+                    <p>🎂 ${p.age} yrs | ${p.height}cm · ${p.weight}kg</p>
+                    <p>⚡ ${p.strongFoot} foot | 🏆 ${p.experience} yrs exp</p>
+                    <p>🌍 ${p.nationality} | 🏟️ ${p.currentClub || "Free Agent"}</p>
+                    <p>📊 BMI: ${p.bmi}</p>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    document.getElementById('searchPlayers').addEventListener('input', (e) => {
+        renderMockPlayers(e.target.value);
+    });
+
+    // add event listeners for auto updates
+    document.getElementById('firstName').addEventListener('input', updateAutoFields);
+    document.getElementById('lastName').addEventListener('input', updateAutoFields);
+    document.getElementById('birthday').addEventListener('change', updateAutoFields);
+    document.getElementById('height').addEventListener('input', updateAutoFields);
+    document.getElementById('weight').addEventListener('input', updateAutoFields);
+    setupPhotoPreview();
+    updateAutoFields();
+
+    // dark mode toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+    });
+
+    // init mock players with computed bmi/age consistency (just in case)
+    mockPlayers = mockPlayers.map(p => {
+        if (!p.bmi && p.height && p.weight) p.bmi = computeBMI(p.height, p.weight);
+        if (!p.age && p.birthday) p.age = calculateAge(p.birthday);
+        return p;
+    });
+    renderMockPlayers();
+</script>
+</body>
+</html>
